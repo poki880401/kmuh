@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>外籍勞工健檢規範闖關遊戲</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700;900&family=Barlow+Condensed:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --deep-navy: #0d1b2a;
+    --medical-teal: #00b4a6;
+    --hot-coral: #ff4e50;
+    --cream: #f5f0e8;
+    --gold: #f7c547;
+    --soft-green: #28c76f;
+    --muted: #8a9bb0;
+    --card-bg: #162032;
+    --correct: #28c76f;
+    --wrong: #ff4e50;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    position: fixed;
+    overscroll-behavior: none;
+  }
+
+  body {
+    background-color: var(--deep-navy);
+    color: var(--cream);
+    font-family: 'Noto Serif TC', serif;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(0,180,166,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 80%, rgba(255,78,80,0.06) 0%, transparent 50%);
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* === GRID PATTERN BG === */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,180,166,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,180,166,0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 100%;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    margin: 0 auto;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  @media (min-width: 768px) {
+    .container {
+      max-width: 1200px;
+    }
+  }
+
+  /* === SCROLLABLE CONTENT === */
+  .scrollable-content {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 clamp(12px, 3vw, 20px) clamp(16px, 3vh, 24px);
+  }
+
+  /* === HEADER === */
+  .game-header {
+    text-align: center;
+    padding: clamp(8px, 2vh, 16px) 16px clamp(8px, 1.5vh, 12px);
+    flex-shrink: 0;
+  }
+
+  .game-header.hidden {
+    display: none;
+  }
+
+  .badge {
+    display: inline-block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(9px, 1.8vw, 11px);
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--medical-teal);
+    border: 1px solid rgba(0,180,166,0.4);
+    padding: 3px 10px;
+    border-radius: 2px;
+    margin-bottom: clamp(6px, 1.2vh, 10px);
+  }
+
+  h1 {
+    font-size: clamp(20px, 4.5vw, 36px);
+    font-weight: 900;
+    line-height: 1.15;
+    color: var(--cream);
+    margin-bottom: clamp(4px, 0.8vh, 6px);
+  }
+
+  h1 span {
+    color: var(--medical-teal);
+    display: block;
+  }
+
+  .subtitle {
+    font-size: clamp(11px, 2vw, 13px);
+    color: var(--muted);
+    letter-spacing: 0.5px;
+  }
+
+  /* === HUD BAR === */
+  .hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card-bg);
+    border: 1px solid rgba(0,180,166,0.2);
+    border-radius: 6px;
+    padding: clamp(8px, 1.5vh, 12px) clamp(12px, 2vw, 18px);
+    gap: clamp(8px, 2vw, 12px);
+    flex-wrap: wrap;
+    flex-shrink: 0;
+    margin: 0 clamp(10px, 2vw, 16px);
+  }
+
+  .hud-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .hud-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(8px, 1.5vw, 10px);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .hud-value {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(20px, 4vw, 28px);
+    font-weight: 900;
+    color: var(--cream);
+    line-height: 1;
+  }
+
+  .hud-value.teal { color: var(--medical-teal); }
+  .hud-value.gold { color: var(--gold); }
+  .hud-value.coral { color: var(--hot-coral); }
+
+  .progress-wrap {
+    flex: 1;
+    min-width: 100px;
+  }
+
+  .progress-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(8px, 1.5vw, 10px);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+    display: block;
+  }
+
+  .progress-bar-outer {
+    background: rgba(255,255,255,0.06);
+    border-radius: 4px;
+    height: 6px;
+    overflow: hidden;
+  }
+
+  .progress-bar-inner {
+    height: 100%;
+    background: linear-gradient(90deg, var(--medical-teal), #00d4c8);
+    border-radius: 4px;
+    transition: width 0.5s ease;
+  }
+
+  /* === CHAPTER BADGE === */
+  .chapter-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 14px;
+  }
+
+  .chapter-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.7); }
+  }
+
+  /* === QUESTION CARD === */
+  .question-card {
+    background: var(--card-bg);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 32px 30px 28px;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+    animation: slideIn 0.4s cubic-bezier(0.22,0.61,0.36,1);
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .question-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--medical-teal), transparent);
+  }
+
+  .q-number {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 72px;
+    font-weight: 900;
+    color: rgba(0,180,166,0.07);
+    position: absolute;
+    right: 20px;
+    top: 10px;
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .question-text {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.7;
+    margin-bottom: 28px;
+    padding-right: 60px;
+  }
+
+  /* === OPTIONS === */
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  @media (max-width: 580px) {
+    .options-grid { grid-template-columns: 1fr; }
+  }
+
+  .option-btn {
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    padding: 14px 16px;
+    color: var(--cream);
+    font-family: 'Noto Serif TC', serif;
+    font-size: clamp(13px, 2.8vw, 14px);
+    line-height: 1.6;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+    min-height: 48px;
+    touch-action: manipulation;
+  }
+
+  @media (min-width: 768px) {
+    .option-btn {
+      padding: 16px 18px;
+    }
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--medical-teal);
+    background: rgba(0,180,166,0.08);
+    transform: translateY(-2px);
+  }
+
+  .option-btn:disabled {
+    cursor: default;
+  }
+
+  .option-letter {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--medical-teal);
+    min-width: 22px;
+    line-height: 1.3;
+  }
+
+  .option-btn.correct {
+    border-color: var(--correct) !important;
+    background: rgba(40,199,111,0.12) !important;
+  }
+
+  .option-btn.wrong {
+    border-color: var(--wrong) !important;
+    background: rgba(255,78,80,0.12) !important;
+  }
+
+  .option-btn.correct .option-letter { color: var(--correct); }
+  .option-btn.wrong .option-letter { color: var(--wrong); }
+
+  /* === FEEDBACK === */
+  .feedback-box {
+    margin-top: 20px;
+    padding: 18px 22px;
+    border-radius: 8px;
+    border-left: 4px solid;
+    font-size: 14px;
+    line-height: 1.8;
+    animation: fadeIn 0.35s ease;
+    display: none;
+  }
+
+  .feedback-box.correct-fb {
+    display: block;
+    border-color: var(--correct);
+    background: rgba(40,199,111,0.07);
+    color: #a8f0c6;
+  }
+
+  .feedback-box.wrong-fb {
+    display: block;
+    border-color: var(--wrong);
+    background: rgba(255,78,80,0.07);
+    color: #ffb3b3;
+  }
+
+  .feedback-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* === NEXT BUTTON === */
+  .next-btn {
+    margin-top: 20px;
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--medical-teal), #009e92);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: none;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .next-btn::after {
+    content: ' →';
+    opacity: 0.8;
+  }
+
+  .next-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,180,166,0.35);
+  }
+
+  .next-btn.visible { display: block; animation: fadeIn 0.3s ease; }
+
+  /* === RESULT SCREEN === */
+  .result-screen {
+    text-align: center;
+    padding: clamp(24px, 4vh, 48px) clamp(16px, 3vw, 24px);
+    display: none;
+    animation: slideIn 0.5s ease;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .result-screen.active { display: block; }
+
+  .result-emoji {
+    font-size: 80px;
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .result-title {
+    font-size: 36px;
+    font-weight: 900;
+    margin-bottom: 8px;
+  }
+
+  .result-score {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 80px;
+    font-weight: 900;
+    color: var(--medical-teal);
+    line-height: 1;
+    margin: 16px 0;
+  }
+
+  .result-msg {
+    font-size: 15px;
+    color: var(--muted);
+    max-width: 400px;
+    margin: 0 auto 32px;
+    line-height: 1.8;
+  }
+
+  .result-breakdown {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    margin-bottom: 36px;
+    flex-wrap: wrap;
+  }
+
+  .breakdown-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .breakdown-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 40px;
+    font-weight: 900;
+  }
+
+  .breakdown-label {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .restart-btn {
+    padding: 16px 48px;
+    background: transparent;
+    border: 2px solid var(--medical-teal);
+    border-radius: 8px;
+    color: var(--medical-teal);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .restart-btn:hover {
+    background: var(--medical-teal);
+    color: var(--deep-navy);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,180,166,0.3);
+  }
+
+  /* === START SCREEN === */
+  .start-screen {
+    text-align: center;
+    height: 100%;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(12px, 2vh, 16px) clamp(12px, 2vw, 16px) clamp(20px, 3vh, 24px);
+  }
+
+  .start-screen.hidden { display: none; }
+
+  .game-show-intro {
+    background: linear-gradient(135deg, rgba(247,197,71,0.15), rgba(0,180,166,0.15));
+    border: 2px solid rgba(247,197,71,0.4);
+    border-radius: clamp(8px, 2vw, 12px);
+    padding: clamp(14px, 2.5vh, 20px) clamp(12px, 2vw, 18px);
+    margin-bottom: clamp(12px, 2vh, 20px);
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .game-show-intro::before {
+    content: '🎬';
+    position: absolute;
+    font-size: clamp(60px, 15vw, 120px);
+    opacity: 0.05;
+    right: -10px;
+    top: -15px;
+    pointer-events: none;
+  }
+
+  .game-title-main {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(24px, 7vw, 48px);
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: clamp(4px, 1vh, 8px);
+    text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+    line-height: 1.1;
+  }
+
+  .game-subtitle {
+    font-size: clamp(11px, 2.5vw, 16px);
+    color: var(--medical-teal);
+    font-weight: 700;
+    margin-bottom: clamp(12px, 2vh, 16px);
+  }
+
+  .rules-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: clamp(8px, 1.5vw, 12px);
+    margin-top: clamp(12px, 2vh, 16px);
+  }
+
+  @media (min-width: 480px) {
+    .rules-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .rule-card {
+    background: rgba(0,180,166,0.08);
+    border: 1px solid rgba(0,180,166,0.2);
+    border-radius: 6px;
+    padding: clamp(10px, 2vh, 14px) clamp(8px, 1.5vw, 12px);
+    text-align: center;
+  }
+
+  .rule-icon {
+    font-size: clamp(24px, 5vw, 32px);
+    margin-bottom: clamp(4px, 1vh, 8px);
+    display: block;
+  }
+
+  .rule-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(12px, 2.5vw, 14px);
+    font-weight: 700;
+    color: var(--medical-teal);
+    letter-spacing: 1px;
+    margin-bottom: 3px;
+  }
+
+  .rule-desc {
+    font-size: clamp(10px, 2vw, 12px);
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .start-intro {
+    font-size: clamp(12px, 2.5vw, 14px);
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 640px;
+    margin: 0 auto clamp(20px, 4vh, 32px);
+    flex-shrink: 0;
+  }
+
+  .chapter-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 36px;
+    text-align: left;
+  }
+
+  .chapter-item {
+    background: var(--card-bg);
+    border: 1px solid rgba(0,180,166,0.15);
+    border-radius: 8px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .chapter-icon {
+    font-size: 24px;
+    min-width: 32px;
+    text-align: center;
+  }
+
+  .chapter-info { flex: 1; }
+
+  .chapter-name {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--cream);
+    margin-bottom: 2px;
+  }
+
+  .chapter-count {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'Barlow Condensed', sans-serif;
+    letter-spacing: 1px;
+  }
+
+  .start-btn {
+    padding: 18px 64px;
+    background: linear-gradient(135deg, var(--medical-teal), #009e92);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 24px rgba(0,180,166,0.25);
+  }
+
+  .start-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 32px rgba(0,180,166,0.4);
+  }
+
+  .game-area { 
+    display: none; 
+    height: 100%;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  
+  .game-area.active { 
+    display: flex; 
+  }
+
+  .game-content {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 clamp(12px, 2vw, 16px) clamp(16px, 2vh, 20px);
+  }
+
+  /* Lives */
+  .lives {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .heart {
+    font-size: 18px;
+    transition: all 0.3s ease;
+  }
+
+  .heart.lost {
+    opacity: 0.15;
+    filter: grayscale(1);
+  }
+
+  /* Shake animation for wrong answer */
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+
+  .shake { animation: shake 0.4s ease; }
+
+  /* Star burst for correct */
+  @keyframes starBurst {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
+
+  .star-burst { animation: starBurst 0.3s ease; }
+
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="game-header" id="gameHeader">
+    <div class="badge">衛生福利部 · 疾管署規範</div>
+    <h1>外籍健檢規範<span>闖關挑戰</span></h1>
+    <p class="subtitle">受聘僱外國人入國後健康檢查作業規範 · 知識測驗</p>
+  </div>
+
+  <!-- START SCREEN -->
+  <div class="start-screen" id="startScreen">
+    <div class="game-show-intro">
+      <div class="game-title-main">健檢規範大挑戰</div>
+      <div class="game-subtitle">HEALTH CHECK CHALLENGE</div>
+      
+      <div class="rules-grid">
+        <div class="rule-card">
+          <span class="rule-icon">📚</span>
+          <div class="rule-title">題庫範圍</div>
+          <div class="rule-desc">30題隨機抽選<br>15題快問快答</div>
+        </div>
+        <div class="rule-card">
+          <span class="rule-icon">⚡</span>
+          <div class="rule-title">快速作答</div>
+          <div class="rule-desc">選擇正確答案<br>立即顯示解析</div>
+        </div>
+        <div class="rule-card">
+          <span class="rule-icon">❤️</span>
+          <div class="rule-title">生命系統</div>
+          <div class="rule-desc">3條生命<br>答錯扣1條</div>
+        </div>
+        <div class="rule-card">
+          <span class="rule-icon">🏆</span>
+          <div class="rule-title">挑戰滿分</div>
+          <div class="rule-desc">每題10分<br>滿分150分</div>
+        </div>
+      </div>
+    </div>
+
+    <p class="start-intro">
+      歡迎參加《受聘僱外國人入國後健康檢查作業規範》知識大挑戰！<br>
+      從 <strong style="color:var(--medical-teal)">30 題題庫</strong>中隨機抽取 <strong style="color:var(--gold)">15 題</strong>，每題答對得 <strong style="color:var(--gold)">10 分</strong>。<br>
+      你有 <strong style="color:var(--hot-coral)">3 條生命</strong>，答錯一題失去一條，生命歸零即結束挑戰！
+    </p>
+
+    <div class="chapter-list">
+      <div class="chapter-item">
+        <div class="chapter-icon">🫁</div>
+        <div class="chapter-info">
+          <div class="chapter-name">胸部X光肺結核</div>
+          <div class="chapter-count">4 題 · 章節 4.1</div>
+        </div>
+      </div>
+      <div class="chapter-item">
+        <div class="chapter-icon">🔬</div>
+        <div class="chapter-info">
+          <div class="chapter-name">腸內寄生蟲檢查</div>
+          <div class="chapter-count">3 題 · 章節 4.3</div>
+        </div>
+      </div>
+      <div class="chapter-item">
+        <div class="chapter-icon">🧫</div>
+        <div class="chapter-info">
+          <div class="chapter-name">梅毒血清檢驗</div>
+          <div class="chapter-count">2 題 · 章節 4.4</div>
+        </div>
+      </div>
+      <div class="chapter-item">
+        <div class="chapter-icon">🌡️</div>
+        <div class="chapter-info">
+          <div class="chapter-name">漢生病檢查</div>
+          <div class="chapter-count">2 題 · 章節 4.2</div>
+        </div>
+      </div>
+      <div class="chapter-item">
+        <div class="chapter-icon">💉</div>
+        <div class="chapter-info">
+          <div class="chapter-name">麻疹德國麻疹疫苗</div>
+          <div class="chapter-count">2 題 · 章節 4.5~4.6</div>
+        </div>
+      </div>
+      <div class="chapter-item">
+        <div class="chapter-icon">📋</div>
+        <div class="chapter-info">
+          <div class="chapter-name">紀錄與通報</div>
+          <div class="chapter-count">2 題 · 章節 5~7</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="start-btn" onclick="startGame()">開始挑戰 ▶</button>
+  </div>
+
+  <!-- GAME AREA -->
+  <div class="game-area" id="gameArea">
+
+    <!-- HUD -->
+    <div class="hud">
+      <div class="hud-item">
+        <div class="hud-label">題目</div>
+        <div class="hud-value teal" id="hudQ">1 / 15</div>
+      </div>
+      <div class="progress-wrap">
+        <span class="progress-label">進度</span>
+        <div class="progress-bar-outer">
+          <div class="progress-bar-inner" id="progressBar" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="hud-item">
+        <div class="hud-label">得分</div>
+        <div class="hud-value gold" id="hudScore">0</div>
+      </div>
+      <div class="hud-item">
+        <div class="hud-label">生命</div>
+        <div class="lives" id="livesDisplay">
+          <span class="heart" id="h1">❤️</span>
+          <span class="heart" id="h2">❤️</span>
+          <span class="heart" id="h3">❤️</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCROLLABLE GAME CONTENT -->
+    <div class="game-content">
+      <!-- QUESTION CARD -->
+      <div class="question-card" id="questionCard">
+        <div class="q-number" id="qNum">01</div>
+        <div class="chapter-tag">
+          <div class="chapter-dot"></div>
+          <span id="chapterTag">章節 4.1 · 胸部X光肺結核</span>
+        </div>
+        <div class="question-text" id="questionText"></div>
+        <div class="options-grid" id="optionsGrid"></div>
+        <div class="feedback-box" id="feedbackBox">
+          <div class="feedback-title" id="feedbackTitle"></div>
+          <div id="feedbackText"></div>
+        </div>
+        <button class="next-btn" id="nextBtn" onclick="nextQuestion()">下一題</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div class="result-screen" id="resultScreen">
+    <span class="result-emoji" id="resultEmoji">🎉</span>
+    <div class="result-title" id="resultTitle">挑戰完成！</div>
+    <div class="result-score" id="resultScore">0</div>
+    <div class="result-msg" id="resultMsg"></div>
+    <div class="result-breakdown">
+      <div class="breakdown-item">
+        <div class="breakdown-num" style="color:var(--correct)" id="correctCount">0</div>
+        <div class="breakdown-label">答對題數</div>
+      </div>
+      <div class="breakdown-item">
+        <div class="breakdown-num" style="color:var(--wrong)" id="wrongCount">0</div>
+        <div class="breakdown-label">答錯題數</div>
+      </div>
+      <div class="breakdown-item">
+        <div class="breakdown-num" style="color:var(--gold)" id="accuracy">0%</div>
+        <div class="breakdown-label">正確率</div>
+      </div>
+    </div>
+    <button class="restart-btn" onclick="restartGame()">再次挑戰</button>
+  </div>
+
+</div>
+
+<script>
+const allQuestions = [
+  // --- 章節 4.1 胸部X光肺結核 (8題) ---
+  {
+    chapter: "章節 4.1 · 胸部X光肺結核",
+    question: "依規範，胸部X光應採用哪種規格進行檢查？",
+    options: [
+      "任何規格均可",
+      "大片或數位影像（14in×14in / 14in×17in）",
+      "小片（8in×10in），以節省存放空間",
+      "僅限傳統式底片，不得使用數位影像"
+    ],
+    correct: 1,
+    feedback: "依 4.1.1.1 規定，胸部X光應採大片或數位影像（14in×14in / 14in×17in）。兩種方式均可接受。"
+  },
+  {
+    chapter: "章節 4.1 · 胸部X光肺結核",
+    question: "活動性肺結核在健康檢查結果中應判定為？",
+    options: ["合格，但需列管追蹤", "不合格", "須進一步檢查", "視治療配合度而定"],
+    correct: 1,
+    feedback: "依 4.1.2.2，活動性肺結核或結核性肋膜炎視為「不合格」；非活動性肺結核（纖維化/鈣化）視為「合格」。"
+  },
+  {
+    chapter: "章節 4.1 · 胸部X光肺結核",
+    question: "妊娠婦女可用何種方式取代胸部X光肺結核檢查？",
+    options: [
+      "CT掃描取代",
+      "超音波取代",
+      "三套痰塗片檢查",
+      "妊娠婦女一律免檢"
+    ],
+    correct: 2,
+    feedback: "依 4.1.2.4，妊娠婦女得至指定機構進行「三套痰塗片檢查」取代胸部X光。三套任一陽性（但同套NAA陰性者除外）視為不合格。"
+  },
+  {
+    chapter: "章節 4.1 · 胸部X光肺結核",
+    question: "完成都治服務後，受聘僱外國人累計未配合都治服務達幾日（含）以上，視為不合格？",
+    options: ["7 日", "10 日", "15 日", "30 日"],
+    correct: 2,
+    feedback: "依 4.1.4.3，未配合都治服務累計達 15 日（含）以上，視為不合格，由衛生主管機關函請勞動部廢止聘僱許可。"
+  },
+  {
+    chapter: "章節 4.1 · 胸部X光肺結核",
+    question: "胸部X光判讀報告應註明哪些資料？",
+    options: [
+      "僅需註明受檢者姓名",
+      "受檢者姓名、編號及判讀醫師姓名、專科證號",
+      "僅需判讀醫師簽名即可",
+      "只要有醫院章即可"
+    ],
+    correct: 1,
+    feedback: "依 4.1.2.1，判讀報告應註明受檢者姓名、編號（如病歷號碼）及判讀醫師姓名、專科證號，並妥為保存備查。"
+  },
+  {
+    chapter: "章節 4.1 · 胸部X光肺結核",
+    question: "非活動性肺結核包括哪些病灶？",
+    options: [
+      "活動性病灶及空洞",
+      "纖維化（鈣化）肺結核、纖維化（鈣化）病灶及肋膜增厚",
+      "所有肺結核病灶",
+      "僅限鈣化病灶"
+    ],
+    correct: 1,
+    feedback: "依 4.1.2.2，非活動性肺結核包括纖維化(鈣化)肺結核、纖維化(鈣化)病灶及肋膜增厚，視為「合格」。"
+  },
+  {
+    chapter: "章節 4.1 · 胸部X光肺結核",
+    question: "X光底片或數位影像未逾保存年限，可否銷毀？",
+    options: ["可以銷毀", "不得銷毀", "經主管同意即可銷毀", "保存滿3年即可銷毀"],
+    correct: 1,
+    feedback: "依 4.1.3.3，X光底片或數位影像未逾保存年限不得銷毀。"
+  },
+  {
+    chapter: "章節 4.1 · 胸部X光肺結核",
+    question: "使用傳統式X光攝影時，受檢者資料應如何標示？",
+    options: [
+      "可於洗片後手寫或貼標籤",
+      "曝光照射時直接打印成像於軟片",
+      "隨意標示即可",
+      "不需標示"
+    ],
+    correct: 1,
+    feedback: "依 4.1.1.3，使用傳統式攝影時，資料應於曝光照射時直接打印成像於軟片，不得於洗片後另以手寫或標籤黏貼方式補上。"
+  },
+
+  // --- 章節 4.2 漢生病 (4題) ---
+  {
+    chapter: "章節 4.2 · 漢生病檢查",
+    question: "漢生病初次訓練課程的最低上課時數為？",
+    options: ["至少一小時", "至少兩小時", "至少三小時", "至少四小時"],
+    correct: 2,
+    feedback: "依 4.2.2.1，漢生病初次訓練採實體課程，上課時間至少三小時，並需接受學後測驗。複訓為至少一小時。"
+  },
+  {
+    chapter: "章節 4.2 · 漢生病檢查",
+    question: "判定漢生病不合格，需同時具備下列哪兩項條件？",
+    options: [
+      "僅皮膚出現病灶 + 血液檢查陽性",
+      "持續性皮膚病灶有感覺喪失/神經腫大 + 皮膚抹片或組織病理發現麻風桿菌",
+      "體溫升高 + 皮膚發紅",
+      "腎功能異常 + 皮膚病灶"
+    ],
+    correct: 1,
+    feedback: "依 4.2.2.4，需同時具備：(1)持續性皮膚病灶有感覺喪失或神經腫大，(2)皮膚抹片或組織病理發現麻風桿菌或符合漢生病的肉芽腫反應，才視為不合格。"
+  },
+  {
+    chapter: "章節 4.2 · 漢生病檢查",
+    question: "漢生病檢查由誰執行？",
+    options: [
+      "任何醫師皆可",
+      "皮膚科醫師或三年內曾參加認可訓練課程且測驗合格之醫師",
+      "僅限皮膚科醫師",
+      "護理人員即可"
+    ],
+    correct: 1,
+    feedback: "依 4.2.2.1，應由皮膚科醫師或三年內曾參加衛生福利部認可之漢生病訓練課程且學後測驗合格之醫師執行。"
+  },
+  {
+    chapter: "章節 4.2 · 漢生病檢查",
+    question: "漢生病檢查室應注意什麼？",
+    options: ["溫度適中", "光源充足", "保持安靜", "空氣流通"],
+    correct: 1,
+    feedback: "依 4.2.1.2，漢生病檢查室應注意光源充足，以利皮膚視診。"
+  },
+
+  // --- 章節 4.3 腸內寄生蟲 (6題) ---
+  {
+    chapter: "章節 4.3 · 腸內寄生蟲糞便檢查",
+    question: "下列哪種寄生蟲的檢查結果，視為「合格」可不予治療？",
+    options: [
+      "痢疾阿米巴原蟲（Entamoeba histolytica）",
+      "梨形鞭毛蟲",
+      "大腸阿米巴（Entamoeba coli）",
+      "蛔蟲卵"
+    ],
+    correct: 2,
+    feedback: "依 4.3.3.1，人芽囊原蟲及大腸阿米巴、哈氏阿米巴等視為合格，可不予治療。痢疾阿米巴、腸道蠕蟲蟲卵則為不合格。"
+  },
+  {
+    chapter: "章節 4.3 · 腸內寄生蟲糞便檢查",
+    question: "發現「疑似痢疾阿米巴原蟲」時，應在多少小時內通報衛生主管機關？",
+    options: ["6 小時內", "12 小時內", "24 小時內", "48 小時內"],
+    correct: 2,
+    feedback: "依 4.3.3.2，發現疑似痢疾阿米巴原蟲，指定醫院暫不核發健檢報告，並須於 24 小時內通報直轄市、縣(市)衛生主管機關。"
+  },
+  {
+    chapter: "章節 4.3 · 腸內寄生蟲糞便檢查",
+    question: "腸內寄生蟲不合格（非痢疾阿米巴）者，可在收受健康檢查證明次日起幾日內治療後再檢查？",
+    options: ["30 日", "45 日", "60 日", "65 日"],
+    correct: 3,
+    feedback: "依 4.3.3.4，不合格且非屬痢疾阿米巴原蟲者，得於收受健康檢查證明之次日起 65 日內，至指定醫院治療後再檢查。"
+  },
+  {
+    chapter: "章節 4.3 · 腸內寄生蟲糞便檢查",
+    question: "糞便檢體前處理應採用何種方法？",
+    options: [
+      "直接塗片法",
+      "離心濃縮法",
+      "培養法",
+      "快速篩檢法"
+    ],
+    correct: 1,
+    feedback: "依 4.3.2.2，前處理應採用離心濃縮法，建議採「甲醛-乙酸乙酯離心濃縮法」或「硫汞-碘-甲醛離心(MIF)濃縮法」。"
+  },
+  {
+    chapter: "章節 4.3 · 腸內寄生蟲糞便檢查",
+    question: "糞便檢體應於採集後多久完成前處理？",
+    options: ["30分鐘內", "一小時內", "兩小時內", "當日內即可"],
+    correct: 1,
+    feedback: "依 3.2.4，糞便檢體應於醫院內採集，儘快於採集後一小時內完成前處理。"
+  },
+  {
+    chapter: "章節 4.3 · 腸內寄生蟲糞便檢查",
+    question: "糞便檢驗使用的顯微鏡須加裝什麼？",
+    options: [
+      "相差鏡",
+      "目鏡測微器（ocular micro-meter）",
+      "暗視野裝置",
+      "偏光鏡"
+    ],
+    correct: 1,
+    feedback: "依 4.3.2.1，顯微鏡須加裝目鏡測微器（ocular micro-meter），便於原蟲之鏡檢。"
+  },
+
+  // --- 章節 4.4 梅毒 (3題) ---
+  {
+    chapter: "章節 4.4 · 梅毒血清檢驗",
+    question: "下列哪項屬於「非特異性梅毒螺旋體試驗」？",
+    options: [
+      "TPHA（梅毒螺旋體血液凝集試驗）",
+      "RPR（快速血漿反應素試驗）",
+      "FTA-abs（螢光染色法）",
+      "EIA（酵素免疫分析法）"
+    ],
+    correct: 1,
+    feedback: "依 4.4.1.1，非特異性試驗包括 RPR（快速血漿反應素試驗）及 VDRL（性病研究實驗室試驗）。TPHA、FTA-abs、EIA 均屬特異性試驗。"
+  },
+  {
+    chapter: "章節 4.4 · 梅毒血清檢驗",
+    question: "梅毒血清不合格者，可在收受健康檢查證明次日起幾日內取得完成治療證明？",
+    options: ["15 日", "30 日", "45 日", "60 日"],
+    correct: 1,
+    feedback: "依 4.4.2.4，不合格者得於收受健康檢查證明之次日起 30 日內，取得我國醫療院所核發之完成治療證明。"
+  },
+  {
+    chapter: "章節 4.4 · 梅毒血清檢驗",
+    question: "曾接受梅毒治療者，符合何種條件即符合梅毒通報定義？",
+    options: [
+      "血清學特異性試驗陽性",
+      "非特異性試驗效價≧4 倍上升",
+      "有臨床症狀即可",
+      "任何陽性反應"
+    ],
+    correct: 1,
+    feedback: "依 4.4.2.2，曾經接受梅毒治療者，其血清學非特異性梅毒螺旋體試驗效價≧4 倍上升，即符合梅毒通報定義。"
+  },
+
+  // --- 章節 4.5-4.6 麻疹德國麻疹 (4題) ---
+  {
+    chapter: "章節 4.5~4.6 · 麻疹德國麻疹",
+    question: "麻疹、德國麻疹抗體檢驗，是檢測血清/血漿中哪種抗體？",
+    options: ["IgA 抗體", "IgE 抗體", "IgM 抗體", "IgG 抗體"],
+    correct: 3,
+    feedback: "依 4.6.3.1，麻疹、德國麻疹抗體檢驗應檢測血清/血漿中的 IgG 抗體。"
+  },
+  {
+    chapter: "章節 4.5~4.6 · 麻疹德國麻疹",
+    question: "麻疹、德國麻疹抗體檢驗結果為「未確定」者，應如何處理？",
+    options: [
+      "視為合格，定期複查即可",
+      "視為不合格，應接受MR或MMR疫苗注射",
+      "直接進行骨髓抽取確認",
+      "依個案實際情況，由醫師自行決定"
+    ],
+    correct: 1,
+    feedback: "依 4.6.4.2，檢驗結果陽性為合格；未確定或陰性為不合格，應接受 MR（麻疹/德國麻疹）或 MMR 疫苗注射。"
+  },
+  {
+    chapter: "章節 4.5~4.6 · 麻疹德國麻疹",
+    question: "麻疹、德國麻疹疫苗接種實施於哪些對象？",
+    options: [
+      "所有受聘僱外國人",
+      "外籍補習班教師及第二類受聘僱外國人入國前健康檢查",
+      "僅限外籍勞工",
+      "僅限外籍補習班教師"
+    ],
+    correct: 1,
+    feedback: "依 4.5.1，本項疫苗接種實施於外籍補習班教師健康檢查及第二類受聘僱外國人(外籍勞工)入國前健康檢查。"
+  },
+  {
+    chapter: "章節 4.5~4.6 · 麻疹德國麻疹",
+    question: "受檢者已有疫苗接種證明或抗體陽性證明，是否需再接種或檢驗？",
+    options: [
+      "仍需再次接種或檢驗",
+      "得免再次接種或檢驗",
+      "僅免接種，仍需檢驗",
+      "僅免檢驗，仍需接種"
+    ],
+    correct: 1,
+    feedback: "依 4.5.2 及 4.6.2，受檢者如已檢具麻疹、德國麻疹疫苗接種證明或抗體檢驗陽性證明者，得免再次接種或檢驗。"
+  },
+
+  // --- 章節 5-7 紀錄與通報 (5題) ---
+  {
+    chapter: "章節 5~7 · 紀錄與通報",
+    question: "健康檢查證明、病歷、X光片等，依醫療法規定應至少保存幾年？",
+    options: ["3 年", "5 年", "7 年", "10 年"],
+    correct: 2,
+    feedback: "依第 5.3 條，健康檢查證明、病歷、X光片等應依醫療法規定至少保存七年；檢驗結果紀錄依醫事檢驗師法至少保存三年。"
+  },
+  {
+    chapter: "章節 5~7 · 紀錄與通報",
+    question: "指定醫院辦理外籍勞工入國後3日健康檢查，應於次日起幾個工作日內上傳健檢結果清單？",
+    options: ["3 個工作日", "5 個工作日", "7 個工作日", "10 個工作日"],
+    correct: 2,
+    feedback: "依 7.2，指定醫院應於受理外籍勞工入國後三日內健康檢查之次日起 7 個工作日內，上傳健康檢查結果清單至衛生主管機關指定資訊平臺。"
+  },
+  {
+    chapter: "章節 5~7 · 紀錄與通報",
+    question: "檢驗結果紀錄、檢驗報告及醫事檢驗品管紀錄，應至少保存幾年？",
+    options: ["1 年", "2 年", "3 年", "5 年"],
+    correct: 2,
+    feedback: "依 5.3，檢驗結果紀錄、檢驗報告及醫事檢驗品管紀錄，應依醫事檢驗師法至少保存三年。"
+  },
+  {
+    chapter: "章節 5~7 · 紀錄與通報",
+    question: "進行健康檢查業務的紀錄文件，應包含誰的簽名或標示？",
+    options: [
+      "僅需醫院負責人",
+      "可追溯至實際負責檢查之醫師、醫事檢驗師、放射師(士)",
+      "僅需醫師簽名",
+      "不需特定人員簽名"
+    ],
+    correct: 1,
+    feedback: "依 5.2，紀錄文件應包括可追溯至實際負責檢查之醫師、醫事檢驗師、放射師(士)之簽名、蓋章、標示或其他記載。"
+  },
+  {
+    chapter: "章節 5~7 · 紀錄與通報",
+    question: "定期健康檢查應於次日起幾個工作日內上傳健檢結果清單？",
+    options: ["5 個工作日", "7 個工作日", "10 個工作日", "15 個工作日"],
+    correct: 2,
+    feedback: "依 7.3，指定醫院應於受理外籍勞工定期健康檢查之次日起 10 個工作日內，上傳健檢結果清單至衛生主管機關指定資訊平臺。"
+  }
+];
+
+// Ensure we have exactly 30 questions with no duplicates
+console.log('Total questions:', allQuestions.length);
+
+// === QUIZ VARIABLES ===
+let shuffled = [];
+let currentIdx = 0;
+let score = 0;
+let lives = 3;
+let correctCount = 0;
+let wrongCount = 0;
+let answered = false;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startGame() {
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('gameHeader').classList.add('hidden');
+  document.getElementById('gameArea').classList.add('active');
+  
+  // Shuffle all questions and select 15 unique ones
+  const allShuffled = shuffle([...allQuestions]);
+  shuffled = allShuffled.slice(0, 15); // Take first 15 unique questions
+  
+  // Reset game state
+  currentIdx = 0;
+  score = 0;
+  lives = 3;
+  correctCount = 0;
+  wrongCount = 0;
+  
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = shuffled[currentIdx];
+  const total = shuffled.length;
+
+  document.getElementById('hudQ').textContent = `${currentIdx + 1} / ${total}`;
+  document.getElementById('hudScore').textContent = score;
+  document.getElementById('progressBar').style.width = `${(currentIdx / total) * 100}%`;
+  document.getElementById('qNum').textContent = String(currentIdx + 1).padStart(2, '0');
+  document.getElementById('chapterTag').textContent = q.chapter;
+  document.getElementById('questionText').textContent = q.question;
+  
+  updateLives();
+
+  // Reset feedback
+  const fb = document.getElementById('feedbackBox');
+  fb.className = 'feedback-box';
+  fb.style.display = 'none';
+  document.getElementById('nextBtn').classList.remove('visible');
+
+  // Render options
+  const grid = document.getElementById('optionsGrid');
+  grid.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i, q.correct, q.feedback, btn);
+    grid.appendChild(btn);
+  });
+}
+
+function selectAnswer(selected, correct, feedback, clickedBtn) {
+  if (answered) return;
+  answered = true;
+
+  const grid = document.getElementById('optionsGrid');
+  const btns = grid.querySelectorAll('.option-btn');
+  btns.forEach(b => b.disabled = true);
+
+  const fb = document.getElementById('feedbackBox');
+  const fbTitle = document.getElementById('feedbackTitle');
+  const fbText = document.getElementById('feedbackText');
+
+  if (selected === correct) {
+    clickedBtn.classList.add('correct');
+    btns[correct].classList.add('correct');
+    score += 10;
+    correctCount++;
+    document.getElementById('hudScore').textContent = score;
+    document.getElementById('questionCard').classList.add('star-burst');
+    setTimeout(() => document.getElementById('questionCard').classList.remove('star-burst'), 300);
+
+    fb.className = 'feedback-box correct-fb';
+    fbTitle.textContent = '✅ 答對了！';
+    fbText.textContent = feedback;
+  } else {
+    clickedBtn.classList.add('wrong');
+    btns[correct].classList.add('correct');
+    wrongCount++;
+    lives--;
+    updateLives();
+    document.getElementById('questionCard').classList.add('shake');
+    setTimeout(() => document.getElementById('questionCard').classList.remove('shake'), 400);
+
+    fb.className = 'feedback-box wrong-fb';
+    fbTitle.textContent = '❌ 答錯了！';
+    fbText.textContent = feedback;
+  }
+
+  fb.style.display = 'block';
+  const nextBtn = document.getElementById('nextBtn');
+
+  if (lives <= 0 && selected !== correct) {
+    nextBtn.textContent = '查看結果';
+    nextBtn.onclick = showResult;
+  } else {
+    nextBtn.textContent = currentIdx + 1 >= shuffled.length ? '查看結果' : '下一題';
+    nextBtn.onclick = nextQuestion;
+  }
+  nextBtn.classList.add('visible');
+}
+
+function updateLives() {
+  for (let i = 1; i <= 3; i++) {
+    const h = document.getElementById(`h${i}`);
+    if (i > lives) h.classList.add('lost');
+    else h.classList.remove('lost');
+  }
+}
+
+function nextQuestion() {
+  currentIdx++;
+  if (currentIdx >= shuffled.length || lives <= 0) {
+    showResult();
+    return;
+  }
+  renderQuestion();
+}
+
+function showResult() {
+  document.getElementById('gameArea').classList.remove('active');
+  const rs = document.getElementById('resultScreen');
+  rs.classList.add('active');
+
+  const total = shuffled.length; // Just quiz questions, no maze
+  const pct = Math.round((correctCount / total) * 100);
+  let emoji, title, msg;
+
+  if (pct === 100) {
+    emoji = '🏆'; title = '完美通關！'; msg = '你對健檢規範瞭若指掌，完全精通！這份作業規範難不倒你。';
+  } else if (pct >= 80) {
+    emoji = '🥇'; title = '優秀表現！'; msg = '對規範掌握相當紮實，偶有疏漏，再複習幾個細節即可達到完美！';
+  } else if (pct >= 60) {
+    emoji = '📚'; title = '還需努力！'; msg = '基本概念已掌握，但部分細節仍需加強。建議重新閱讀原始規範文件。';
+  } else if (lives <= 0) {
+    emoji = '💔'; title = '生命耗盡！'; msg = '生命值歸零，本次挑戰結束。建議仔細閱讀規範後再次挑戰！';
+  } else {
+    emoji = '🔄'; title = '繼續加油！'; msg = '還有不少規範細節需要熟悉，建議搭配原始文件逐章複習後再戰！';
+  }
+
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultScore').textContent = score;
+  document.getElementById('resultMsg').textContent = msg;
+  document.getElementById('correctCount').textContent = correctCount;
+  document.getElementById('wrongCount').textContent = wrongCount;
+  document.getElementById('accuracy').textContent = pct + '%';
+}
+
+function restartGame() {
+  document.getElementById('resultScreen').classList.remove('active');
+  document.getElementById('gameHeader').classList.remove('hidden');
+  document.getElementById('progressBar').style.width = '0%';
+  document.getElementById('startScreen').classList.remove('hidden');
+}
+</script>
+</body>
+</html>
